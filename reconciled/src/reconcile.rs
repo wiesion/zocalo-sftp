@@ -165,12 +165,8 @@ pub(crate) fn enforce_project_dir(path: &Path, gid: u32, mode: u32) -> Result<bo
 
     let want_mode = 0o2000 | mode;
     if meta.uid() != 0 || meta.gid() != gid {
-        fchown(
-            &dir,
-            Some(Uid::from_raw(0)),
-            Some(Gid::from_raw(gid)),
-        )
-        .map_err(|e| format!("failed to chown {:?}: {}", path, e))?;
+        fchown(&dir, Some(Uid::from_raw(0)), Some(Gid::from_raw(gid)))
+            .map_err(|e| format!("failed to chown {:?}: {}", path, e))?;
         changed = true;
     }
     // chown can clear setgid, so the mode is checked after it, from a fresh stat.
