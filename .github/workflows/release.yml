@@ -39,7 +39,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Install Syft
-        uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c  # v0.24.3
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
 
       - name: Generate SBOM
         run: syft zocalo-sftp:release-test --select-catalogers +rust-cargo-lock-cataloger -o spdx-json=sbom.spdx.json
@@ -48,7 +48,7 @@ jobs:
       # See ci.yml's build-and-scan job for the full explanation.
       - name: Install Grype
         id: install-grype
-        uses: anchore/scan-action/download-grype@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
 
       - name: Scan for vulnerabilities
         run: ${{ steps.install-grype.outputs.cmd }} sbom:sbom.spdx.json --fail-on high --only-fixed
@@ -227,7 +227,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
 
       - name: Sign images (keyless via GitHub OIDC)
         # Signs the manifest list digest so all platform variants are covered.
@@ -244,7 +244,7 @@ jobs:
             ghcr.io/wiesion/zocalo-sftp@${{ steps.build.outputs.digest }}
 
       - name: Install Syft
-        uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c  # v0.24.3
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
 
       # Uses the build digest (not a floating tag) to avoid a race between
       # the registry push completing and the scan tools pulling the image.
@@ -258,7 +258,7 @@ jobs:
 
       - name: Install Grype
         id: install-grype
-        uses: anchore/scan-action/download-grype@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
 
       - name: Generate vulnerability report
         run: |
@@ -277,7 +277,7 @@ jobs:
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v2
         with:
           files: |
             sbom.spdx.json
