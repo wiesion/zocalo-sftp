@@ -10,7 +10,7 @@ path = "src/main.rs"
 [dependencies]
 nix          = { version = "0.32", default-features = false, features = ["fs", "user"] }
 sha-crypt    = "0.5"
-notify       = "8"
+notify       = "9"
 signal-hook  = "0.4"
 
 [profile.release]
