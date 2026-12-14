@@ -297,8 +297,8 @@ volumes:
 
 **First-match-wins:** the `Include /config/sshd_config.d/*.conf` is positioned deliberately:
 
-- **Before** the Include (a plain, global-scope line in a drop-in **cannot** override): `AllowGroups`, `PermitRootLogin`, `PermitEmptyPasswords`, `KexAlgorithms`, `Ciphers`, `MACs`, `ChrootDirectory`, `ForceCommand`, host key directives.
-- **After** the Include (drop-ins **can** override): `LoginGraceTime`, `MaxStartups`, `PrintMotd`, and everything in `Match Group sftp_users` (auth settings, session limits, banner).
+- **Before** the Include (a plain, global-scope line in a drop-in **cannot** override): `AllowGroups`, `PermitRootLogin`, `PermitEmptyPasswords`, `ChrootDirectory`, `ForceCommand`, host key directives.
+- **After** the Include (drop-ins **can** override): `KexAlgorithms`, `Ciphers`, `MACs`, `LoginGraceTime`, `MaxStartups`, `PrintMotd`, and everything in `Match Group sftp_users` (auth settings, session limits, banner).
 
 **A `Match` block in a drop-in beats a global directive**, whatever its position. sshd applies the settings of a matching `Match` block on top of the global ones, so ordering alone does not protect `ChrootDirectory` or `ForceCommand` (verified with `sshd -T -C`). `sftp-reconciled init` therefore refuses to start if any `*.conf` drop-in contains `ChrootDirectory`, `ForceCommand` or `Include`. The check runs at container start; drop-ins edited and reloaded with `SIGHUP` afterwards are not re-scanned.
 
@@ -458,8 +458,9 @@ Generate an SBOM for your locally built image (no local tooling required, syft r
 ### Cryptography
 
 - **Host keys:** ed25519 only
-- **Key exchange:** sntrup761x25519-sha512, curve25519-sha256
-- **Ciphers:** AES-GCM, ChaCha20-Poly1305 (AEAD only)
+- **Key exchange:** hybrid post-quantum only: mlkem768x25519-sha256, sntrup761x25519-sha512. Plain curve25519-sha256 is off by default (OpenSSH ≥ 10.1 clients warn about it); re-enable it with a `KexAlgorithms` line in a drop-in
+- **Ciphers:** ChaCha20-Poly1305, AES-256-GCM, AES-128-GCM (AEAD only)
+- **MACs:** hmac-sha2-512-etm, hmac-sha2-256-etm (unused with AEAD ciphers)
 - **Public keys:** ed25519 only (including certificate signatures)
 - **Authentication:** controlled by `SFTP_AUTH_MODE`; defaults to ed25519 public key only
 

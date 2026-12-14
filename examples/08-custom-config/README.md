@@ -17,7 +17,7 @@ Files are processed in alphanumerical order. The `Include /config/sshd_config.d/
 
 Any directive that appears after the `Include` in the base config:
 
-- Global tuning: `MaxStartups`, `StrictModes`, `UseDNS`
+- Global tuning: `MaxStartups`, `StrictModes`, `UseDNS`, and the crypto lists `KexAlgorithms`, `Ciphers`, `MACs` (secure post-quantum defaults; relax only knowingly)
 - Everything in `Match Group sftp_users`: `MaxAuthTries`, `MaxSessions`, `ClientAliveInterval`, `ClientAliveCountMax`, `Banner`, `AuthorizedKeysFile`, and all authentication directives
 
 ### What drop-ins cannot override
@@ -25,9 +25,8 @@ Any directive that appears after the `Include` in the base config:
 Directives placed before the `Include` are immutable by design:
 
 - `AllowGroups`, `PermitRootLogin`, `PermitEmptyPasswords`
-- `KexAlgorithms`, `Ciphers`, `MACs`
 - `ChrootDirectory`, `ForceCommand`
-- Host key and key exchange directives
+- Host key directives
 
 ### Warning: do not add `Match Group sftp_users` in a drop-in
 
