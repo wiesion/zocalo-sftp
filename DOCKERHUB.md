@@ -6,7 +6,7 @@ Hardened SFTP server for container environments, built on [Wolfi](https://github
 
 ## Tags
 
-- `latest`, `nightly`: rebuilt every night from `main` on the latest Wolfi base, gated by the full test suite and a vulnerability scan. Code on `main` rarely changes; the nightly rebuild is what keeps base-image fixes flowing. Recommended for most users.
+- `latest`: rebuilt every night from `main` on the latest Wolfi base, gated by the full test suite and a vulnerability scan. Code on `main` rarely changes; the nightly rebuild is what keeps base-image fixes flowing. Recommended for most users.
 - `nightly-YYYYMMDD`: a specific night's build; pin one of these (or an image digest) if you need reproducibility without going stale
 - `X.Y.Z`, `X.Y`, `X`: snapshots from tagged releases. They are not rebuilt, so they stop receiving base-image updates
 

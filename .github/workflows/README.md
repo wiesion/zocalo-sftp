@@ -77,9 +77,10 @@ The `publish` job (needs all three gates) builds `linux/amd64,linux/arm64`, push
 | Trigger | Tags pushed (each registry) | `latest` moves? | GitHub Release created? |
 |---|---|---|---|
 | `v1.2.3` tag push | `v1.2.3`, `v1.2`, `v1`, `latest` | Yes | Yes, with SBOM/vuln report attached |
-| Nightly cron / manual dispatch | `nightly`, `nightly-YYYYMMDD` | No | No, uploaded as a workflow artifact instead |
+| Nightly cron | `latest`, `nightly-YYYYMMDD` | Yes | No, uploaded as a workflow artifact instead |
+| Manual dispatch | `nightly-YYYYMMDD` | No | No, uploaded as a workflow artifact instead |
 
-`latest` only moves on a human-initiated tag push. The Dockerfile floats the Wolfi base on `:latest`, so each nightly rebuilds on current packages. A nightly run that happens to hit a CVE in a newly-rebuilt Wolfi layer fails loud in the Actions tab (GitHub emails scheduled-workflow-failure notifications by default) without ever touching what most users actually pull.
+`latest` moves on every nightly run and on a version tag push, never on a manual dispatch. The Dockerfile floats the Wolfi base on `:latest`, so each nightly rebuilds on current packages. A nightly run that happens to hit a CVE in a newly-rebuilt Wolfi layer fails loud in the Actions tab (GitHub emails scheduled-workflow-failure notifications by default) before anything is published, so `latest` stays on the previous build.
 
 **Required repository secrets** (Settings → Secrets and variables → Actions):
 - `DOCKERHUB_USERNAME`: your Docker Hub username
@@ -161,9 +162,9 @@ unfixed CVEs are reported but don't block.
 
 ## Rescan (`rescan.yml`)
 
-Daily, after the nightly build: scans the *published* `nightly` and `latest`
-images (on Docker Hub) with Grype (`--fail-on high --only-fixed`). The release
+Daily, after the nightly build: scans the *published* `latest`
+image (on Docker Hub) with Grype (`--fail-on high --only-fixed`). The release
 gate only knows the vulnerability database as of build time; this catches CVEs
 disclosed, or fixes released, afterwards, and fails loud in the Actions tab
-instead of waiting for someone to look at Docker Hub. A failing `latest` means
-cut a new release; a failing `nightly` normally clears on the next rebuild.
+instead of waiting for someone to look at Docker Hub. A failure
+normally clears on the next nightly rebuild.
