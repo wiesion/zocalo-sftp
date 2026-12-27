@@ -6,8 +6,7 @@ on:
       - 'v*.*.*'
   schedule:
     # Nightly, tracking Wolfi's continuously-rebuilt base. Moves the floating
-    # `latest` and `nightly` tags and adds an immutable-by-convention
-    # `nightly-YYYYMMDD`. Versioned tags (X.Y.Z) only move on a version tag
+    # `latest` tag and adds an immutable-by-convention `nightly-YYYYMMDD`. Versioned tags (X.Y.Z) only move on a version tag
     # below. See README.md#build--publish.
     - cron: '0 3 * * *'
   workflow_dispatch: {}
@@ -163,8 +162,8 @@ jobs:
 
   # ─── Job 4: Build, publish, sign, SBOM, release ────────────────────────────
   # Tag push (vX.Y.Z): publishes vX.Y.Z/vX.Y/vX/latest and creates a GitHub
-  # Release. Schedule: publishes latest/nightly/nightly-YYYYMMDD. Manual
-  # dispatch: publishes nightly/nightly-YYYYMMDD only; latest doesn't move.
+  # Release. Schedule: publishes latest/nightly-YYYYMMDD. Manual dispatch:
+  # publishes nightly-YYYYMMDD only; latest doesn't move.
   publish:
     name: Build and Publish
     runs-on: ubuntu-latest
@@ -180,7 +179,7 @@ jobs:
 
       # Install every release tool before anything is pushed: a failed download
       # must stop the job while the registries are still untouched, not leave
-      # unsigned images behind the floating tags.
+      # unsigned images behind the published tags.
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
 
@@ -222,7 +221,6 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule' }}
-            type=raw,value=nightly,enable=${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
             type=raw,value=nightly-{{date 'YYYYMMDD'}},enable=${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
 
       # linux/arm/v6 and linux/arm/v7 are deliberately not built: the Wolfi

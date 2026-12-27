@@ -10,14 +10,10 @@ on:
 
 jobs:
   rescan:
-    name: Rescan / ${{ matrix.tag }}
+    name: Rescan / latest
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        tag: [nightly, latest]
     steps:
       # download-grype never calls core.addPath(), only setOutput("cmd", path).
       # See ci.yml's build-and-scan job for the full explanation.
@@ -26,4 +22,4 @@ jobs:
         uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
 
       - name: Scan published image
-        run: ${{ steps.install-grype.outputs.cmd }} registry:wiesion/zocalo-sftp:${{ matrix.tag }} --fail-on high --only-fixed
+        run: ${{ steps.install-grype.outputs.cmd }} registry:wiesion/zocalo-sftp:latest --fail-on high --only-fixed

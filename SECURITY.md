@@ -16,7 +16,7 @@ If the Security tab doesn't show a "Report a vulnerability" option, private repo
 
 ## Supported Versions
 
-Only the latest tagged release (`:latest`, on both Docker Hub and GHCR) receives security fixes; older tags are not patched retroactively, re-pull the latest instead. `:nightly` tracks Wolfi's continuously-rebuilt base directly and has no separate support window, if it's currently green in [the release workflow](./.github/workflows/release.yml), it's current by construction.
+Only `:latest` (on both Docker Hub and GHCR) receives security fixes. It is rebuilt every night from `main` on Wolfi's continuously-rebuilt base by [the release workflow](./.github/workflows/release.yml). Version tags and `:nightly-YYYYMMDD` tags are not patched retroactively, re-pull `:latest` instead.
 
 ## Scope
 
