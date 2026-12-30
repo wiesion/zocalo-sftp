@@ -170,10 +170,14 @@ run_tests() {
     log_step "Running test cases"
 
     test_password_authentication
-    test_wrong_password_rejected
-    test_pubkey_rejected
     test_file_operations
     test_project_visibility
+
+    # Keep the rejection tests last. Each failed login counts towards sshd's
+    # PerSourcePenalties; once they add up to 15s, sshd drops every connection
+    # from this address, so a test that needs a login would fail after them.
+    test_wrong_password_rejected
+    test_pubkey_rejected
 }
 
 user_password() {
